@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"><uses-permission android:name="android.permission.INTERNET"/><uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
 <application android:allowBackup="false" android:label="EduNexa" android:icon="@drawable/edunexa_logo" android:roundIcon="@drawable/edunexa_logo" android:theme="@style/Theme.EduNexa">
+<activity android:name=".DailyPlannerActivity" android:exported="false"/>
 <activity android:name=".PracticeActivity" android:exported="false"/>
 <activity android:name=".StudyDeskActivity" android:exported="false"/>
 <service android:name=".EduNexaMessagingService" android:exported="false"><intent-filter><action android:name="com.google.firebase.MESSAGING_EVENT"/></intent-filter></service>
