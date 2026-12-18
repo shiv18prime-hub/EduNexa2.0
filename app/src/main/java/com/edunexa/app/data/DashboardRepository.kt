@@ -19,6 +19,7 @@ class DashboardRepository {
                             db.collection("proEntitlements").document(uid).get().addOnSuccessListener{pro->
                                 val present=attendance.documents.count{it.getBoolean("present")==true}
                                 val days=attendance.size()
+                                val absent=days-present
                                 val personalLatest=results.documents.maxByOrNull{it.getLong("createdAt")?:0L}
                                 val schoolLatest=schoolResults.documents.maxByOrNull{it.getLong("createdAt")?:0L}
                                 val personalTime=personalLatest?.getLong("createdAt")?:0L
@@ -27,7 +28,7 @@ class DashboardRepository {
                                 val until=pro.getLong("until")?:0L
                                 onResult(mapOf("latestPercentage" to latestPercentage,
                                     "attendancePercentage" to if(days==0)null else present*100.0/days,
-                                    "results" to (results.size()+schoolResults.size()),"attendanceDays" to days,
+                                    "results" to (results.size()+schoolResults.size()),"attendanceDays" to days,"presentDays" to present,"absentDays" to absent,
                                     "schoolName" to (profile.getString("schoolName")?:""),
                                     "schoolJoinStatus" to (profile.getString("schoolJoinStatus")?:""),
                                     "schoolApproved" to approved,"pro" to (until>System.currentTimeMillis()),"proUntil" to until))
