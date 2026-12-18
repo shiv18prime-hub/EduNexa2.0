@@ -19,6 +19,7 @@ class SchoolActivity : EduActivity() {
     private lateinit var studentCount: TextView
     private lateinit var requestCount: TextView
     private lateinit var publishedResultCount: TextView
+    private lateinit var publishedNoticeCount: TextView
     private lateinit var attendanceSummary: TextView
     private lateinit var recentResultsContainer: LinearLayout
     private lateinit var dashboardHint: TextView
@@ -36,6 +37,7 @@ class SchoolActivity : EduActivity() {
         studentCount = findViewById(R.id.studentCount)
         requestCount = findViewById(R.id.requestCount)
         publishedResultCount = findViewById(R.id.publishedResultCount)
+        publishedNoticeCount = findViewById(R.id.publishedNoticeCount)
         attendanceSummary = findViewById(R.id.attendanceSummary)
         recentResultsContainer = findViewById(R.id.recentResultsContainer)
         dashboardHint = findViewById(R.id.dashboardHint)
@@ -139,12 +141,13 @@ class SchoolActivity : EduActivity() {
         studentCount.text = "…"
         requestCount.text = "…"
         publishedResultCount.text = "…"
+        publishedNoticeCount.text = "…"
         attendanceSummary.text = "Loading attendance summary…"
         var finished = 0
         fun countFinished() {
             if (generation != verificationGeneration) return
             finished++
-            if (finished == 4) finishRefresh(generation)
+            if (finished == 5) finishRefresh(generation)
         }
         db.collection("memberships").whereEqualTo("role", "student")
             .whereEqualTo("schoolId", uid).whereEqualTo("active", true).get()
@@ -181,6 +184,14 @@ class SchoolActivity : EduActivity() {
                 countFinished()
             }.addOnFailureListener {
                 if (generation == verificationGeneration) attendanceSummary.text = "Attendance summary could not be loaded."
+                countFinished()
+            }
+        db.collection("notices").whereEqualTo("schoolId", uid).get()
+            .addOnSuccessListener { snapshot ->
+                if (generation == verificationGeneration) publishedNoticeCount.text = snapshot.size().toString()
+                countFinished()
+            }.addOnFailureListener {
+                if (generation == verificationGeneration) publishedNoticeCount.text = "—"
                 countFinished()
             }
         db.collection("schoolResults").whereEqualTo("schoolId", uid)
