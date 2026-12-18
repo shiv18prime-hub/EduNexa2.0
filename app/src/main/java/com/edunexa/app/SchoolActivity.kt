@@ -181,7 +181,7 @@ class SchoolActivity : EduActivity() {
     }
 
 
-    private fun showRecentResults(results: List<com.google.firebase.firestore.QueryDocumentSnapshot>) {
+    private fun showRecentResults(results: List<com.google.firebase.firestore.DocumentSnapshot>) {
         recentResultsContainer.removeAllViews()
         val examGroups = results.map { it.getString("exam").orEmpty() }
             .filter { it.isNotBlank() }.distinct()
