@@ -18,5 +18,6 @@ class AttendanceRepository {
   },{onResult(false,it)})
  }
  fun schoolStudents(onResult:(List<Pair<String,String>>)->Unit,onError:(String)->Unit) = SchoolRosterRepository().students(onResult,onError)
+ fun schoolAttendance(onResult:(List<Map<String,Any>>)->Unit,onError:(String)->Unit){val uid=auth.currentUser?.uid?:return onError("Please login first");SchoolScope.resolve({sid->db.collection("attendance").whereEqualTo("schoolId",sid).get().addOnSuccessListener{snap->onResult(snap.documents.mapNotNull{it.data})}.addOnFailureListener{onError(it.message?:"Could not load school attendance")}},{onError(it)})}
  fun studentAttendance(onResult:(List<Map<String,Any>>)->Unit,onError:(String)->Unit){val uid=auth.currentUser?.uid?:return onError("Please login first");db.collection("attendance").whereEqualTo("studentId",uid).get().addOnSuccessListener{snap->onResult(snap.documents.mapNotNull{it.data}.sortedByDescending{it["date"]?.toString().orEmpty()})}.addOnFailureListener{onError(it.message?:"Could not load attendance")}}
 }
