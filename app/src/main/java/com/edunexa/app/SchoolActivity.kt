@@ -4,6 +4,8 @@ import android.content.Intent
 import android.os.Bundle
 import android.widget.Button
 import android.widget.TextView
+import android.widget.LinearLayout
+import android.graphics.Color
 import android.widget.Toast
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
@@ -17,6 +19,7 @@ class SchoolActivity : EduActivity() {
     private lateinit var studentCount: TextView
     private lateinit var requestCount: TextView
     private lateinit var publishedResultCount: TextView
+    private lateinit var recentResultsContainer: LinearLayout
     private lateinit var dashboardHint: TextView
     private lateinit var serviceButtons: List<Button>
     private lateinit var dashboardRefresh: Button
@@ -32,6 +35,7 @@ class SchoolActivity : EduActivity() {
         studentCount = findViewById(R.id.studentCount)
         requestCount = findViewById(R.id.requestCount)
         publishedResultCount = findViewById(R.id.publishedResultCount)
+        recentResultsContainer = findViewById(R.id.recentResultsContainer)
         dashboardHint = findViewById(R.id.dashboardHint)
         serviceButtons = listOf(
             findViewById(R.id.studentsBtn), findViewById(R.id.resultsBtn),
@@ -159,14 +163,57 @@ class SchoolActivity : EduActivity() {
             }
         db.collection("schoolResults").whereEqualTo("schoolId", uid)
             .whereEqualTo("published", true).get()
-            .addOnSuccessListener {
-                if (generation == verificationGeneration) publishedResultCount.text = it.size().toString()
+            .addOnSuccessListener { snapshot ->
+                if (generation == verificationGeneration) {
+                    val results = snapshot.documents.sortedByDescending { it.getLong("createdAt") ?: 0L }
+                    publishedResultCount.text = results.size.toString()
+                    showRecentResults(results)
+                }
                 countFinished()
             }.addOnFailureListener {
-                if (generation == verificationGeneration) publishedResultCount.text = "—"
+                if (generation == verificationGeneration) {
+                    publishedResultCount.text = "—"
+                    recentResultsContainer.removeAllViews()
+                    addDashboardLine("Recent results could not be loaded. Refresh to try again.")
+                }
                 countFinished()
             }
     }
+
+
+    private fun showRecentResults(results: List<com.google.firebase.firestore.QueryDocumentSnapshot>) {
+        recentResultsContainer.removeAllViews()
+        val examGroups = results.map { it.getString("exam").orEmpty() }
+            .filter { it.isNotBlank() }.distinct()
+        addDashboardLine("Exam summary: ${examGroups.size} exam(s) | ${results.size} subject result(s)")
+        if (results.isEmpty()) {
+            addDashboardLine("No results have been published yet.")
+            return
+        }
+        results.take(5).forEach { result ->
+            val exam = result.getString("exam")?.ifBlank { null } ?: "Exam"
+            val subject = result.getString("subject")?.ifBlank { null } ?: "Subject"
+            val student = result.getString("studentName")?.ifBlank { null } ?: "Student"
+            val obtained = result.get("obtained")?.toString() ?: "—"
+            val total = result.get("total")?.toString() ?: "—"
+            val percentage = (result.get("percentage") as? Number)?.toDouble()
+                ?.let { String.format(java.util.Locale.US, "%.1f%%", it) } ?: "—"
+            val status = result.getString("result") ?: "Published"
+            addDashboardLine("$exam | $subject | $student | $obtained/$total | $percentage | $status")
+        }
+        if (results.size > 5) addDashboardLine("Showing 5 of ${results.size} published subject results.")
+    }
+
+    private fun addDashboardLine(message: String) {
+        recentResultsContainer.addView(TextView(this).apply {
+            text = message
+            textSize = 13f
+            setTextColor(Color.parseColor("#454B60"))
+            setPadding(0, dp(7), 0, dp(7))
+        })
+    }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
     private fun goAuth() {
         startActivity(Intent(this, AuthActivity::class.java).apply {
