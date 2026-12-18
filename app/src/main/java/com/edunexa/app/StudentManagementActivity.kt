@@ -144,12 +144,12 @@ class StudentManagementActivity : EduActivity() {
                         val role = request.getString("memberRole")?.ifBlank { null } ?: "student"
                         val body = buildString {
                             append(request.getString("studentEmail").orEmpty())
-                            append("\\nRole: $role")
-                            append("\\nClass: ${request.getString("className")?.ifBlank { null } ?: "—"}")
-                            append("\\nRequested code: ${request.getString("schoolCode")?.ifBlank { null } ?: "—"}")
+                            append("\nRole: $role")
+                            append("\nClass: ${request.getString("className")?.ifBlank { null } ?: "—"}")
+                            append("\nRequested code: ${request.getString("schoolCode")?.ifBlank { null } ?: "—"}")
                         }
                         if (studentId.isBlank()) {
-                            memberCard(name, "$body\\nThis request is missing a student account ID and cannot be reviewed.")
+                            memberCard(name, "$body\nThis request is missing a student account ID and cannot be reviewed.")
                         } else {
                             memberCard(
                                 name, body,
@@ -208,7 +208,7 @@ class StudentManagementActivity : EduActivity() {
 
                             val role = membership.getString("role") ?: "student"
                             val name = profile.getString("name")?.ifBlank { null } ?: "Member"
-                            val body = "${profile.getString("email").orEmpty()}\\nRole: $role\\nClass: ${profile.getString("className")?.ifBlank { null } ?: "Not set"}\\nSchool Code: ${profile.getString("schoolCode")?.ifBlank { null } ?: "—"}"
+                            val body = "${profile.getString("email").orEmpty()}\nRole: $role\nClass: ${profile.getString("className")?.ifBlank { null } ?: "Not set"}\nSchool Code: ${profile.getString("schoolCode")?.ifBlank { null } ?: "—"}"
                             memberCard(name, body, "Disconnect Member" to {
                                 androidx.appcompat.app.AlertDialog.Builder(this)
                                     .setTitle("Disconnect member?")
