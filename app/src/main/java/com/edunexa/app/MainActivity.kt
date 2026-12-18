@@ -112,11 +112,12 @@ class MainActivity : EduActivity() {
         }
     }
 
-    private fun statCard(title: String, initial: String): Pair<MaterialCardView, TextView> {
+    private fun statCard(title: String, initial: String): Triple<MaterialCardView, TextView, TextView> {
         val c = card(18); val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
         val value = TextView(this).apply { text = initial; textSize = 21f; setTypeface(typeface, android.graphics.Typeface.BOLD); setTextColor(Color.parseColor("#4338CA")); gravity = Gravity.CENTER }
-        box.addView(value); box.addView(TextView(this).apply { text = title; textSize = 12f; setTextColor(Color.parseColor("#747B91")); gravity = Gravity.CENTER; setPadding(0, dp(4), 0, 0) }); c.addView(box)
-        return c to value
+        val subtitle = TextView(this).apply { text = title; textSize = 11f; maxLines = 1; setTextColor(Color.parseColor("#747B91")); gravity = Gravity.CENTER; setPadding(0, dp(4), 0, 0) }
+        box.addView(value); box.addView(subtitle); c.addView(box)
+        return Triple(c, value, subtitle)
     }
 
     private fun showHome() {
@@ -127,7 +128,7 @@ class MainActivity : EduActivity() {
         val identity = TextView(this).apply { text = "A smarter way to learn and grow"; textSize = 13f; setTextColor(Color.parseColor("#666D82")); setPadding(0, dp(4), 0, dp(12)) }
         val status = TextView(this).apply { text = "●  Checking your school connection"; textSize = 12f; setTextColor(Color.parseColor("#4338CA")); setPadding(dp(11), dp(7), dp(11), dp(7)); setBackgroundColor(Color.parseColor("#ECECFF")) }
         heroBox.addView(hello); heroBox.addView(name); heroBox.addView(identity); heroBox.addView(status); hero.addView(heroBox); root.addView(hero, LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, 0, 0, dp(15)) })
-        val stats = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }; val (resultCard, resultValue) = statCard("Latest Result", "—"); val (attendanceCard, attendanceValue) = statCard("Attendance", "—")
+        val stats = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }; val (resultCard, resultValue, resultDetail) = statCard("Latest Result", "—"); val (attendanceCard, attendanceValue, attendanceDetail) = statCard("Attendance", "—")
         stats.addView(resultCard, LinearLayout.LayoutParams(0, dp(92), 1f).apply { setMargins(0, 0, dp(6), 0) }); stats.addView(attendanceCard, LinearLayout.LayoutParams(0, dp(92), 1f).apply { setMargins(dp(6), 0, 0, 0) })
         resultCard.setOnClickListener { startActivity(Intent(this, StudentResultsActivity::class.java)) }; attendanceCard.setOnClickListener { startActivity(Intent(this, StudentAttendanceActivity::class.java)) }; root.addView(stats, LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, 0, 0, dp(16)) })
         root.addView(sectionTitle("Your learning")); homeGrid(root, listOf(
@@ -149,7 +150,13 @@ class MainActivity : EduActivity() {
             status.text = if (!schoolName.isNullOrBlank()) "●  Connected to $schoolName" else "○  School not connected • Tap Connect School"; status.setTextColor(Color.parseColor(if (!schoolName.isNullOrBlank()) "#157347" else "#B45309"))
             com.edunexa.app.data.DashboardRepository().load({stats->
                 resultValue.text=(stats["latestPercentage"] as? Number)?.toDouble()?.let{"%.1f%%".format(it)}?:"—"
+                val resultCount=(stats["results"] as? Number)?.toInt() ?: 0
+                resultDetail.text=if(resultCount==0) "No results yet" else "$resultCount recorded result(s)"
                 attendanceValue.text=(stats["attendancePercentage"] as? Number)?.toDouble()?.let{"%.0f%%".format(it)}?:"—"
+                val presentDays=(stats["presentDays"] as? Number)?.toInt() ?: 0
+                val absentDays=(stats["absentDays"] as? Number)?.toInt() ?: 0
+                val attendanceDays=(stats["attendanceDays"] as? Number)?.toInt() ?: 0
+                attendanceDetail.text=if(attendanceDays==0) "No attendance recorded" else "$presentDays present • $absentDays absent"
                 val joinStatus = stats["schoolJoinStatus"]?.toString().orEmpty()
                 status.text = when (joinStatus) {
                     "connected" -> "● Connected to " + (stats["schoolName"]?.toString()?.takeIf { it.isNotBlank() } ?: "your school")
@@ -163,8 +170,8 @@ class MainActivity : EduActivity() {
                     "rejected" -> "#B45309"
                     else -> "#B45309"
                 }))
-            },{resultValue.text="View";attendanceValue.text="View"})
-        }.addOnFailureListener { status.text = "Offline • Some dashboard data may be unavailable"; status.setTextColor(Color.parseColor("#B45309")); resultValue.text = "View"; attendanceValue.text = "View" } }
+            },{resultValue.text="—";attendanceValue.text="—";resultDetail.text="Tap to retry";attendanceDetail.text="Tap to retry"})
+        }.addOnFailureListener { status.text = "Offline • Some dashboard data may be unavailable"; status.setTextColor(Color.parseColor("#B45309")); resultValue.text = "—"; attendanceValue.text = "—"; resultDetail.text = "Tap to retry"; attendanceDetail.text = "Tap to retry" } }
         content.addView(ScrollView(this).apply { addView(root) })
     }
 
