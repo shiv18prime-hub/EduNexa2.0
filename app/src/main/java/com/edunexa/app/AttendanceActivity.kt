@@ -26,6 +26,48 @@ class AttendanceActivity: EduActivity() {
         root.addView(date)
         val status = TextView(this).apply { text="Loading students…"; setPadding(0,dp(8),0,dp(12)) }
         root.addView(status)
+        val reportTitle = TextView(this).apply { text="Date-wise Attendance Report"; textSize=19f; setTypeface(typeface,android.graphics.Typeface.BOLD); setPadding(0,dp(18),0,dp(6)) }
+        root.addView(reportTitle)
+        val reportButton = Button(this).apply { text="View Report for Selected Date"; isAllCaps=false }
+        root.addView(reportButton)
+        val reportSummary = TextView(this).apply { text="Select a date and tap View Report."; textSize=14f; setPadding(0,dp(8),0,dp(10)) }
+        root.addView(reportSummary)
+        val reportRows = LinearLayout(this).apply { orientation=LinearLayout.VERTICAL }
+        root.addView(reportRows)
+        reportButton.setOnClickListener {
+            val selectedDate = date.text.toString().trim()
+            if (!validDate(selectedDate)) {
+                date.error="Enter a valid date (YYYY-MM-DD)"
+                Toast.makeText(this,"Please enter a valid date",Toast.LENGTH_SHORT).show()
+            } else {
+                reportButton.isEnabled=false
+                reportButton.text="Loading report…"
+                repo.schoolAttendance({ records ->
+                    reportButton.isEnabled=true
+                    reportButton.text="View Report for Selected Date"
+                    val dayRecords=records.filter { it["date"]?.toString()==selectedDate }
+                    val present=dayRecords.count { it["present"]==true }
+                    val absent=dayRecords.count { it["present"]==false }
+                    reportSummary.text=if(dayRecords.isEmpty()) "No attendance recorded for $selectedDate."
+                        else "$selectedDate  •  Total: ${dayRecords.size}  •  Present: $present  •  Absent: $absent"
+                    reportRows.removeAllViews()
+                    dayRecords.sortedBy { it["studentName"]?.toString().orEmpty() }.forEach { record ->
+                        val name=record["studentName"]?.toString()?.ifBlank { null } ?: "Student"
+                        val state=if(record["present"]==true) "Present" else "Absent"
+                        reportRows.addView(TextView(this).apply {
+                            text="$name  •  $state"
+                            textSize=14f
+                            setPadding(dp(10),dp(8),dp(10),dp(8))
+                        })
+                    }
+                }, { error ->
+                    reportButton.isEnabled=true
+                    reportButton.text="View Report for Selected Date"
+                    reportSummary.text="Could not load report: $error"
+                    reportRows.removeAllViews()
+                })
+            }
+        }
         repo.schoolStudents({ students ->
             status.text = if(students.isEmpty()) "No connected students" else "${students.size} student(s) • Tap Present or Absent"
             students.forEach { (id,name) ->
