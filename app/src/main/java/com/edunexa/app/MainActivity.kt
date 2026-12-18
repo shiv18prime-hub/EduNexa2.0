@@ -22,6 +22,7 @@ class MainActivity : EduActivity() {
     private val db = FirebaseFirestore.getInstance()
     private val auth = FirebaseAuth.getInstance()
     private var profileImage: ImageView? = null
+    private var currentTab: String = "home"
 
     private val photoPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         if(uri!=null){ Toast.makeText(this,"Uploading profile photo…",Toast.LENGTH_SHORT).show()
@@ -43,7 +44,13 @@ class MainActivity : EduActivity() {
         if(intent.getBooleanExtra("profileOnly",false))showProfile() else showHome()
     }
 
+    override fun onResume() {
+        super.onResume()
+        if (::content.isInitialized && currentTab == "home") showHome()
+    }
+
     private fun selectTab(tab: String) {
+        currentTab = tab
         val active = Color.parseColor("#4338CA"); val inactive = Color.parseColor("#596174"); val activeBg = Color.parseColor("#EEF0FF")
         listOf(homeBtn to "home", toolsBtn to "tools", connectBtn to "connect", profileBtn to "profile").forEach { (button, key) ->
             button.setTextColor(if (key == tab) active else inactive); button.backgroundTintList = android.content.res.ColorStateList.valueOf(if (key == tab) activeBg else Color.WHITE)
