@@ -4,7 +4,8 @@
   <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Notices" android:textColor="#FFFFFF" android:textSize="27sp" android:textStyle="bold"/>
   <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Updates from your verified school" android:textColor="#E8E5FF"/>
  </LinearLayout>
- <ProgressBar android:id="@+id/noticeProgress" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:layout_marginTop="14dp"/>
+ <Button android:id="@+id/noticeRefreshBtn" android:layout_width="wrap_content" android:layout_height="44dp" android:layout_gravity="end" android:layout_marginTop="8dp" android:layout_marginEnd="16dp" android:text="Refresh" android:textAllCaps="false"/>
+ <ProgressBar android:id="@+id/noticeProgress" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:layout_marginTop="8dp" android:visibility="gone"/>
  <TextView android:id="@+id/noticeStatus" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:padding="12dp" android:textColor="#667085"/>
  <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
   <LinearLayout android:id="@+id/noticeList" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp"/>
