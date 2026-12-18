@@ -2,7 +2,6 @@ package com.edunexa.app
 
 import android.graphics.Color
 import android.os.Bundle
-import android.view.View
 import android.widget.*
 import com.edunexa.app.data.SchoolResultRepository
 import com.google.android.material.card.MaterialCardView
@@ -103,18 +102,18 @@ class StudentResultsActivity : EduActivity() {
                     setMargins(0, 0, 0, dp(16))
                 })
 
-                val previousBySubject = HashMap<String, Double>()
-                rows.forEach { result ->
+                rows.forEachIndexed { index, result ->
                     val subject = result["subject"]?.toString()?.takeIf { it.isNotBlank() } ?: "Subject"
-                    val key = subject.lowercase(Locale.ROOT)
                     val percentage = number(result["percentage"])
-                    val previous = previousBySubject[key]
-                    previousBySubject[key] = percentage
-                    val trendText = previous?.let {
+                    val previous = rows.drop(index + 1).firstOrNull {
+                        it["subject"]?.toString().equals(subject, true)
+                    }
+                    val previousPercentage = previous?.let { number(it["percentage"]) }
+                    val trendText = previousPercentage?.let {
                         val change = percentage - it
                         when {
-                            change > 0.05 -> "↑ Up ${"%.1f".format(Locale.getDefault(), change)} percentage points"
-                            change < -0.05 -> "↓ Down ${"%.1f".format(Locale.getDefault(), kotlin.math.abs(change))} percentage points"
+                            change > 0.05 -> "↑ Improved ${"%.1f".format(Locale.getDefault(), change)} percentage points"
+                            change < -0.05 -> "↓ Dropped ${"%.1f".format(Locale.getDefault(), kotlin.math.abs(change))} percentage points"
                             else -> "No change from previous result"
                         }
                     } ?: "First recorded result for this subject"
