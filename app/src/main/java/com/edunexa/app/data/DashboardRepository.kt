@@ -23,7 +23,7 @@ class DashboardRepository {
                                 val schoolLatest=schoolResults.documents.maxByOrNull{it.getLong("createdAt")?:0L}
                                 val personalTime=personalLatest?.getLong("createdAt")?:0L
                                 val schoolTime=schoolLatest?.getLong("createdAt")?:0L
-                                val latestPercentage=if(schoolTime>personalTime)schoolLatest?.getDouble("percentage") else personalLatest?.getDouble("percentage")
+                                val latestPercentage=if(schoolTime>personalTime) (schoolLatest?.get("percentage") as? Number)?.toDouble() else (personalLatest?.get("percentage") as? Number)?.toDouble()
                                 val until=pro.getLong("until")?:0L
                                 onResult(mapOf("latestPercentage" to latestPercentage,
                                     "attendancePercentage" to if(days==0)null else present*100.0/days,
