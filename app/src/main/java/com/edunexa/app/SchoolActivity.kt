@@ -16,6 +16,7 @@ class SchoolActivity : EduActivity() {
     private lateinit var schoolMeta: TextView
     private lateinit var studentCount: TextView
     private lateinit var requestCount: TextView
+    private lateinit var publishedResultCount: TextView
     private lateinit var dashboardHint: TextView
     private lateinit var serviceButtons: List<Button>
     private lateinit var dashboardRefresh: Button
@@ -30,6 +31,7 @@ class SchoolActivity : EduActivity() {
         schoolMeta = findViewById(R.id.schoolMeta)
         studentCount = findViewById(R.id.studentCount)
         requestCount = findViewById(R.id.requestCount)
+        publishedResultCount = findViewById(R.id.publishedResultCount)
         dashboardHint = findViewById(R.id.dashboardHint)
         serviceButtons = listOf(
             findViewById(R.id.studentsBtn), findViewById(R.id.resultsBtn),
@@ -130,11 +132,12 @@ class SchoolActivity : EduActivity() {
     private fun loadDashboardCounts(uid: String, generation: Int) {
         studentCount.text = "…"
         requestCount.text = "…"
+        publishedResultCount.text = "…"
         var finished = 0
         fun countFinished() {
             if (generation != verificationGeneration) return
             finished++
-            if (finished == 2) finishRefresh(generation)
+            if (finished == 3) finishRefresh(generation)
         }
         db.collection("memberships").whereEqualTo("role", "student")
             .whereEqualTo("schoolId", uid).whereEqualTo("active", true).get()
@@ -152,6 +155,15 @@ class SchoolActivity : EduActivity() {
                 countFinished()
             }.addOnFailureListener {
                 if (generation == verificationGeneration) requestCount.text = "—"
+                countFinished()
+            }
+        db.collection("schoolResults").whereEqualTo("schoolId", uid)
+            .whereEqualTo("published", true).get()
+            .addOnSuccessListener {
+                if (generation == verificationGeneration) publishedResultCount.text = it.size().toString()
+                countFinished()
+            }.addOnFailureListener {
+                if (generation == verificationGeneration) publishedResultCount.text = "—"
                 countFinished()
             }
     }
