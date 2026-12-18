@@ -23,6 +23,7 @@ class MainActivity : EduActivity() {
     private val auth = FirebaseAuth.getInstance()
     private var profileImage: ImageView? = null
     private var currentTab: String = "home"
+    private var hasResumedOnce: Boolean = false
 
     private val photoPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         if(uri!=null){ Toast.makeText(this,"Uploading profile photo…",Toast.LENGTH_SHORT).show()
@@ -46,7 +47,8 @@ class MainActivity : EduActivity() {
 
     override fun onResume() {
         super.onResume()
-        if (::content.isInitialized && currentTab == "home") showHome()
+        if (hasResumedOnce && ::content.isInitialized && currentTab == "home") showHome()
+        hasResumedOnce = true
     }
 
     private fun selectTab(tab: String) {
