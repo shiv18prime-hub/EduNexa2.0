@@ -19,6 +19,7 @@ class SchoolActivity : EduActivity() {
     private lateinit var studentCount: TextView
     private lateinit var requestCount: TextView
     private lateinit var publishedResultCount: TextView
+    private lateinit var attendanceSummary: TextView
     private lateinit var recentResultsContainer: LinearLayout
     private lateinit var dashboardHint: TextView
     private lateinit var serviceButtons: List<Button>
@@ -35,6 +36,7 @@ class SchoolActivity : EduActivity() {
         studentCount = findViewById(R.id.studentCount)
         requestCount = findViewById(R.id.requestCount)
         publishedResultCount = findViewById(R.id.publishedResultCount)
+        attendanceSummary = findViewById(R.id.attendanceSummary)
         recentResultsContainer = findViewById(R.id.recentResultsContainer)
         dashboardHint = findViewById(R.id.dashboardHint)
         serviceButtons = listOf(
@@ -137,11 +139,12 @@ class SchoolActivity : EduActivity() {
         studentCount.text = "…"
         requestCount.text = "…"
         publishedResultCount.text = "…"
+        attendanceSummary.text = "Loading attendance summary…"
         var finished = 0
         fun countFinished() {
             if (generation != verificationGeneration) return
             finished++
-            if (finished == 3) finishRefresh(generation)
+            if (finished == 4) finishRefresh(generation)
         }
         db.collection("memberships").whereEqualTo("role", "student")
             .whereEqualTo("schoolId", uid).whereEqualTo("active", true).get()
@@ -159,6 +162,25 @@ class SchoolActivity : EduActivity() {
                 countFinished()
             }.addOnFailureListener {
                 if (generation == verificationGeneration) requestCount.text = "—"
+                countFinished()
+            }
+        db.collection("attendance").whereEqualTo("schoolId", uid).get()
+            .addOnSuccessListener { snapshot ->
+                if (generation == verificationGeneration) {
+                    val records = snapshot.documents
+                    val present = records.count { it.getBoolean("present") == true }
+                    val absent = records.count { it.getBoolean("present") == false }
+                    val recorded = present + absent
+                    val percentage = if (recorded == 0) 0.0 else present * 100.0 / recorded
+                    attendanceSummary.text = if (recorded == 0) {
+                        "No attendance records yet."
+                    } else {
+                        "Recorded: $recorded  •  Present: $present  •  Absent: $absent\nAttendance rate: ${String.format(java.util.Locale.US, "%.1f", percentage)}%"
+                    }
+                }
+                countFinished()
+            }.addOnFailureListener {
+                if (generation == verificationGeneration) attendanceSummary.text = "Attendance summary could not be loaded."
                 countFinished()
             }
         db.collection("schoolResults").whereEqualTo("schoolId", uid)
